@@ -27,6 +27,10 @@ createApp({
 
         // Filters
         const selectedRegionFilter = ref('');
+        const selectedTeamSeasonFilter = ref('');
+        const seasonalTeams = ref([]);
+        const selectedRegionSeasonFilter = ref('');
+        const seasonalRegions = ref([]);
         const tournamentTypeFilter = ref('ALL');
         const selectedTrophySeasonFilter = ref('');
         const selectedSeasonWorkflow = ref(4);
@@ -109,6 +113,24 @@ createApp({
             }
         };
 
+        const fetchSeasonalTeams = async () => {
+            if (!selectedTeamSeasonFilter.value) {
+                seasonalTeams.value = [];
+                return;
+            }
+            try {
+                const res = await fetch(`/api/teams?season=${selectedTeamSeasonFilter.value}`);
+                seasonalTeams.value = await res.json();
+            } catch (e) {
+                console.error("Error fetching seasonal teams:", e);
+            }
+        };
+
+        const setTeamSeasonFilter = async (seasonVal) => {
+            selectedTeamSeasonFilter.value = seasonVal;
+            await fetchSeasonalTeams();
+        };
+
         const fetchRegions = async () => {
             try {
                 const res = await fetch('/api/regions');
@@ -116,6 +138,24 @@ createApp({
             } catch (e) {
                 console.error("Error fetching regions:", e);
             }
+        };
+
+        const fetchSeasonalRegions = async () => {
+            if (!selectedRegionSeasonFilter.value) {
+                seasonalRegions.value = [];
+                return;
+            }
+            try {
+                const res = await fetch(`/api/regions?season=${selectedRegionSeasonFilter.value}`);
+                seasonalRegions.value = await res.json();
+            } catch (e) {
+                console.error("Error fetching seasonal regions:", e);
+            }
+        };
+
+        const setRegionSeasonFilter = async (seasonVal) => {
+            selectedRegionSeasonFilter.value = seasonVal;
+            await fetchSeasonalRegions();
         };
 
         const fetchTournaments = async () => {
@@ -164,7 +204,9 @@ createApp({
             await Promise.all([
                 fetchStats(),
                 fetchTeams(),
+                fetchSeasonalTeams(),
                 fetchRegions(),
+                fetchSeasonalRegions(),
                 fetchTournaments(),
                 fetchRoadToWorld(),
                 fetchTrophiesHistory(),
@@ -414,12 +456,22 @@ createApp({
             }
         };
 
-        const openTeamTrophyCabinet = async (team) => {
+        const openTeamTrophyCabinet = async (team, seasonFilter = null) => {
             try {
-                const res = await fetch(`/api/trophies/history?team_id=${team.id}`);
+                const teamId = team.id || team.team_id;
+                const url = seasonFilter
+                    ? `/api/trophies/history?team_id=${teamId}&season=${seasonFilter}`
+                    : `/api/trophies/history?team_id=${teamId}`;
+                const res = await fetch(url);
                 const trophies = await res.json();
+                const baseTeam = getTeamObject(teamId) || team;
+                const displayPoints = seasonFilter
+                    ? trophies.reduce((sum, t) => sum + (t.points || 0), 0)
+                    : (baseTeam.points ?? team.total_points ?? 0);
                 selectedTeamForCabinet.value = {
-                    ...team,
+                    ...baseTeam,
+                    points: displayPoints,
+                    cabinetSeasonFilter: seasonFilter || null,
                     trophies_detail: trophies.map(t => ({
                         image: t.trophy_image,
                         title: t.trophy_title,
@@ -505,8 +557,13 @@ createApp({
 
         // Computed properties
         const filteredTeams = computed(() => {
-            if (!selectedRegionFilter.value) return teams.value;
-            return teams.value.filter(t => t.region_id === selectedRegionFilter.value);
+            const source = selectedTeamSeasonFilter.value ? seasonalTeams.value : teams.value;
+            if (!selectedRegionFilter.value) return source;
+            return source.filter(t => t.region_id === selectedRegionFilter.value);
+        });
+
+        const displayedRegions = computed(() => {
+            return selectedRegionSeasonFilter.value ? seasonalRegions.value : regions.value;
         });
 
         const filteredTournaments = computed(() => {
@@ -796,6 +853,11 @@ createApp({
             roadData,
             selectedTournamentData,
             selectedRegionFilter,
+            selectedTeamSeasonFilter,
+            setTeamSeasonFilter,
+            selectedRegionSeasonFilter,
+            setRegionSeasonFilter,
+            displayedRegions,
             tournamentTypeFilter,
             settingsForm,
             availableSeasons,

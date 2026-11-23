@@ -10,7 +10,13 @@ import json
 from collections import defaultdict
 
 from database import get_connection, init_db
-from rules_engine import recalculate_all_time_standings, update_road_to_world_slots, get_season_workflow_status
+from rules_engine import (
+    recalculate_all_time_standings,
+    update_road_to_world_slots,
+    get_season_workflow_status,
+    get_team_standings,
+    get_region_standings_with_contributors,
+)
 from seed_data import run_seed
 
 app = FastAPI(title="Billiard Championship World System", version="1.0.0")
@@ -68,45 +74,16 @@ def get_stats():
     }
 
 @app.get("/api/teams")
-def get_teams(region: Optional[str] = None):
+def get_teams(region: Optional[str] = None, season: Optional[int] = None):
     conn = get_connection()
-    c = conn.cursor()
-    query = """
-        SELECT t.id, t.name, t.region_id, t.points, t.rank, t.logo, 
-               t.trofi_m_1st, t.trofi_m_2nd, t.trofi_m_3rd, t.trofi_m_4th,
-               t.trofi_msl_1st, t.trofi_msl_2nd, t.trofi_msl_3rd,
-               t.trofi_mpl_1st, t.trofi_mpl_2nd,
-               t.trophies_detail,
-               r.name as region_name
-        FROM teams t
-        LEFT JOIN regions r ON t.region_id = r.id
-    """
-    params = []
-    if region:
-        query += " WHERE t.region_id = ?"
-        params.append(region)
-    query += " ORDER BY t.rank ASC, t.points DESC"
-    
-    c.execute(query, params)
-    rows = c.fetchall()
-    teams = []
-    for row in rows:
-        d = dict(row)
-        try:
-            d['trophies_detail'] = json.loads(d['trophies_detail']) if d['trophies_detail'] else []
-        except:
-            d['trophies_detail'] = []
-        teams.append(d)
-        
+    teams = get_team_standings(conn, season=season, region=region)
     conn.close()
     return teams
 
 @app.get("/api/regions")
-def get_regions():
+def get_regions(season: Optional[int] = None):
     conn = get_connection()
-    c = conn.cursor()
-    c.execute("SELECT * FROM regions ORDER BY rank ASC, total_points DESC")
-    regions = [dict(row) for row in c.fetchall()]
+    regions = get_region_standings_with_contributors(conn, season=season)
     conn.close()
     return regions
 

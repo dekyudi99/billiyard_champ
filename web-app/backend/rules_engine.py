@@ -19,6 +19,199 @@ TROPHY_DEFINITIONS = {
     }
 }
 
+ALL_TROPHY_FIELDS = [
+    info['field']
+    for cat in TROPHY_DEFINITIONS.values()
+    for info in cat.values()
+]
+
+def _empty_team_trophy_counters():
+    counters = {'points': 0, 'trophies_detail': []}
+    for field in ALL_TROPHY_FIELDS:
+        counters[field] = 0
+    return counters
+
+def get_team_standings(conn, season=None, region=None):
+    """
+    Mengembalikan daftar tim beserta poin, peringkat, dan koleksi trofi.
+    - Jika season=None: membaca peringkat All-Time dari tabel teams.
+    - Jika season=<int>: menghitung peringkat & trofi khusus untuk season tersebut dari trophies_history.
+    """
+    c = conn.cursor()
+    if season is None:
+        query = """
+            SELECT t.id, t.name, t.region_id, t.points, t.rank, t.logo, 
+                   t.trofi_m_1st, t.trofi_m_2nd, t.trofi_m_3rd, t.trofi_m_4th,
+                   t.trofi_msl_1st, t.trofi_msl_2nd, t.trofi_msl_3rd,
+                   t.trofi_mpl_1st, t.trofi_mpl_2nd,
+                   t.trophies_detail,
+                   r.name as region_name
+            FROM teams t
+            LEFT JOIN regions r ON t.region_id = r.id
+        """
+        params = []
+        if region:
+            query += " WHERE t.region_id = ?"
+            params.append(region)
+        query += " ORDER BY t.rank ASC, t.points DESC"
+        c.execute(query, params)
+        teams = []
+        for row in c.fetchall():
+            d = dict(row)
+            try:
+                d['trophies_detail'] = json.loads(d['trophies_detail']) if d['trophies_detail'] else []
+            except Exception:
+                d['trophies_detail'] = []
+            teams.append(d)
+        return teams
+
+    # Hitung statistik khusus untuk season tertentu
+    c.execute("""
+        SELECT t.id, t.name, t.region_id, t.logo, r.name as region_name
+        FROM teams t
+        LEFT JOIN regions r ON t.region_id = r.id
+    """)
+    teams_map = {}
+    for row in c.fetchall():
+        d = dict(row)
+        d.update(_empty_team_trophy_counters())
+        teams_map[d['id']] = d
+
+    c.execute("""
+        SELECT season, tournament_id, tournament_name, tournament_type, placement,
+               team_id, points, trophy_image, trophy_title
+        FROM trophies_history
+        WHERE season = ?
+        ORDER BY points DESC, id ASC
+    """, (season,))
+    for th in c.fetchall():
+        tid = th['team_id']
+        t_type = th['tournament_type']
+        place = th['placement']
+        if tid in teams_map and t_type in TROPHY_DEFINITIONS and place in TROPHY_DEFINITIONS[t_type]:
+            field = TROPHY_DEFINITIONS[t_type][place]['field']
+            teams_map[tid]['points'] += th['points']
+            teams_map[tid][field] += 1
+            teams_map[tid]['trophies_detail'].append({
+                'season': th['season'],
+                'tournament_id': th['tournament_id'],
+                'tournament_name': th['tournament_name'],
+                'tournament_type': t_type,
+                'placement': place,
+                'points': th['points'],
+                'image': th['trophy_image'],
+                'title': th['trophy_title']
+            })
+
+    sorted_teams = sorted(
+        teams_map.values(),
+        key=lambda x: (x['points'], x['trofi_m_1st'], x['trofi_msl_1st'], x['trofi_mpl_1st'], x['trofi_m_2nd'], x['trofi_msl_2nd']),
+        reverse=True
+    )
+    for rank, t_data in enumerate(sorted_teams, 1):
+        t_data['rank'] = rank
+
+    if region:
+        return [t for t in sorted_teams if t['region_id'] == region]
+    return sorted_teams
+
+def get_region_standings_with_contributors(conn, season=None):
+    """
+    Mengembalikan peringkat region (All-Time atau per Season) beserta daftar tim penyumbang poin internasional (M_SERIES & MSL).
+    """
+    c = conn.cursor()
+    c.execute("SELECT id, name, m_points, msl_points, comp_points, total_points, rank FROM regions ORDER BY rank ASC, total_points DESC")
+    regions_map = {}
+    for row in c.fetchall():
+        d = dict(row)
+        if season is not None:
+            d['m_points'] = 0
+            d['msl_points'] = 0
+            d['comp_points'] = 0
+            d['total_points'] = 0
+        d['contributing_teams'] = []
+        regions_map[d['id']] = d
+
+    query = """
+        SELECT th.season, th.tournament_id, th.tournament_name, th.tournament_type,
+               th.placement, th.team_id, th.region_id, th.points, th.trophy_image, th.trophy_title,
+               tm.name as team_name, tm.logo as team_logo
+        FROM trophies_history th
+        LEFT JOIN teams tm ON th.team_id = tm.id
+        WHERE th.tournament_type IN ('M_SERIES', 'MSL')
+    """
+    params = []
+    if season is not None:
+        query += " AND th.season = ?"
+        params.append(season)
+    query += " ORDER BY th.season DESC, th.points DESC, th.id ASC"
+
+    c.execute(query, params)
+    # Agregasi per (region_id, team_id)
+    contrib_map = {}
+    for th in c.fetchall():
+        rid = th['region_id']
+        tid = th['team_id']
+        if rid not in regions_map:
+            continue
+        pts = th['points'] or 0
+        t_type = th['tournament_type']
+
+        if season is not None:
+            if t_type == 'M_SERIES':
+                regions_map[rid]['m_points'] += pts
+            elif t_type == 'MSL':
+                regions_map[rid]['msl_points'] += pts
+            regions_map[rid]['total_points'] += pts
+
+        key = (rid, tid)
+        if key not in contrib_map:
+            contrib_map[key] = {
+                'id': tid,
+                'team_id': tid,
+                'name': th['team_name'] or tid,
+                'region_id': rid,
+                'logo': th['team_logo'],
+                'm_points': 0,
+                'msl_points': 0,
+                'total_points': 0,
+                'trophies': []
+            }
+        if t_type == 'M_SERIES':
+            contrib_map[key]['m_points'] += pts
+        elif t_type == 'MSL':
+            contrib_map[key]['msl_points'] += pts
+        contrib_map[key]['total_points'] += pts
+        contrib_map[key]['trophies'].append({
+            'season': th['season'],
+            'tournament_id': th['tournament_id'],
+            'tournament_name': th['tournament_name'],
+            'tournament_type': t_type,
+            'placement': th['placement'],
+            'points': pts,
+            'image': th['trophy_image'],
+            'title': th['trophy_title']
+        })
+
+    for (rid, _), c_data in contrib_map.items():
+        regions_map[rid]['contributing_teams'].append(c_data)
+
+    for reg in regions_map.values():
+        reg['contributing_teams'].sort(
+            key=lambda x: (x['total_points'], x['m_points'], x['msl_points']),
+            reverse=True
+        )
+
+    result = list(regions_map.values())
+    if season is not None:
+        result.sort(key=lambda r: (r['total_points'], r['m_points'], r['msl_points']), reverse=True)
+        for rank, reg in enumerate(result, 1):
+            reg['rank'] = rank
+    else:
+        result.sort(key=lambda r: (r['rank'], -r['total_points']))
+
+    return result
+
 def recalculate_all_time_standings(conn):
     """
     Recalculates all points, trophies, and rankings for teams and regions based on
