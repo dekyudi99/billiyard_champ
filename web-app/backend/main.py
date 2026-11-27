@@ -32,6 +32,7 @@ app.add_middleware(
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOGOS_DIR = os.path.join(os.path.dirname(BASE_DIR), "logos")
 TROFI_DIR = os.path.join(os.path.dirname(BASE_DIR), "trofi")
+FLAGS_DIR = os.path.join(os.path.dirname(BASE_DIR), "flags")
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
 
 # Serve logos
@@ -41,6 +42,10 @@ if os.path.exists(LOGOS_DIR):
 # Serve trophy images
 if os.path.exists(TROFI_DIR):
     app.mount("/static/trofi", StaticFiles(directory=TROFI_DIR), name="trofi")
+
+# Serve country flags
+if os.path.exists(FLAGS_DIR):
+    app.mount("/static/flags", StaticFiles(directory=FLAGS_DIR), name="flags")
 
 @app.on_event("startup")
 def startup_event():
@@ -709,7 +714,7 @@ def get_road_to_world(season: Optional[int] = None):
     # DRY: Pastikan slot untuk season ini terisi / ter-generate otomatis jika belum ada
     c.execute("SELECT COUNT(*) FROM qualification_slots WHERE target_tournament = ?", (m_target,))
     if c.fetchone()[0] == 0:
-        rules_engine.update_road_to_world_slots(conn, current_season=season)
+        update_road_to_world_slots(conn, current_season=season)
 
     c.execute("""
         SELECT qs.*, t.name as team_name, t.logo as team_logo, r.name as region_name
@@ -951,13 +956,16 @@ def start_new_season():
     m_last = c.fetchone()
     if m_last:
         w_id, ru_id = m_last['winner_id'], m_last['runner_up_id']
-        c.execute("SELECT region_id FROM teams WHERE id=?", (w_id,))
-        w_reg = c.fetchone()['region_id']
-        c.execute("SELECT region_id FROM teams WHERE id=?", (ru_id,))
-        ru_reg = c.fetchone()['region_id']
-        
-        c.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('defending_m_champ_1st_region', ?)", (w_reg,))
-        c.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('defending_m_champ_2nd_region', ?)", (ru_reg,))
+        if w_id:
+            c.execute("SELECT region_id FROM teams WHERE id=?", (w_id,))
+            w_row = c.fetchone()
+            if w_row:
+                c.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('defending_m_champ_1st_region', ?)", (w_row['region_id'],))
+        if ru_id:
+            c.execute("SELECT region_id FROM teams WHERE id=?", (ru_id,))
+            ru_row = c.fetchone()
+            if ru_row:
+                c.execute("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('defending_m_champ_2nd_region', ?)", (ru_row['region_id'],))
         
     # Create the 7 MPL tournaments for new season with full 8-match bracket (2 Qualifiers + 6 Playoff)
     regions = ['AM', 'ID', 'MEA', 'MY', 'PEL', 'PH', 'SEA']
@@ -994,11 +1002,14 @@ def start_new_season():
             """, m)
         
     # Reset & inisialisasi slot Road to World untuk season baru
-    rules_engine.update_road_to_world_slots(conn, current_season=new_season)
+    update_road_to_world_slots(conn, current_season=new_season)
     
     conn.commit()
     conn.close()
-    return {"message": f"Season {new_season} resmi dimulai! 7 liga regional MPL baru telah dibuat dan Road to World telah di-reset untuk Musim {new_season}."}
+    return {
+        "message": f"Season {new_season} resmi dimulai! 7 liga regional MPL baru telah dibuat dan Road to World telah di-reset untuk Musim {new_season}.",
+        "new_season": new_season
+    }
 
 # Serve frontend
 @app.get("/")

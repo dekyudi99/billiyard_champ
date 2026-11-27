@@ -15,6 +15,7 @@ COPY backend ./backend
 COPY frontend ./frontend
 COPY logos ./logos
 COPY trofi ./trofi
+COPY flags ./flags
 
 # Ensure database is pre-seeded if not present
 WORKDIR /app/backend

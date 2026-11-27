@@ -309,6 +309,50 @@ createApp({
             return t ? `${t.name} (${t.id})` : teamId;
         };
 
+        const COUNTRY_NAMES = {
+            id: 'Indonesia',
+            ph: 'Filipina',
+            my: 'Malaysia',
+            us: 'Amerika Serikat',
+            br: 'Brasil',
+            fr: 'Prancis',
+            rs: 'Serbia',
+            gb: 'Inggris (UK)',
+            de: 'Jerman',
+            sa: 'Arab Saudi',
+            ua: 'Ukraina',
+            kr: 'Korea Selatan',
+            cn: 'Tiongkok',
+            mn: 'Mongolia',
+            mm: 'Myanmar',
+            kh: 'Kamboja',
+            sg: 'Singapura',
+            th: 'Thailand',
+            bn: 'Brunei Darussalam'
+        };
+
+        const getTeamCountryCode = (teamOrId) => {
+            if (!teamOrId) return '';
+            if (typeof teamOrId === 'object') {
+                if (teamOrId.country_code) return teamOrId.country_code;
+                const tid = teamOrId.id || teamOrId.team_id;
+                const found = getTeamObject(tid);
+                return found?.country_code || '';
+            }
+            const found = getTeamObject(teamOrId);
+            return found?.country_code || '';
+        };
+
+        const getTeamFlagUrl = (teamOrId) => {
+            const cc = getTeamCountryCode(teamOrId);
+            return cc ? `/static/flags/${cc}.svg` : null;
+        };
+
+        const getTeamCountryName = (teamOrId) => {
+            const cc = getTeamCountryCode(teamOrId);
+            return cc ? (COUNTRY_NAMES[cc] || cc.toUpperCase()) : '';
+        };
+
         const generateQualifiers = async (tournamentId) => {
             try {
                 const res = await fetch(`/api/tournaments/${tournamentId}/generate-mpl-qualifiers`, { method: 'POST' });
@@ -530,7 +574,7 @@ createApp({
                 const res = await fetch('/api/season/start-new', { method: 'POST' });
                 const data = await parseApiResponse(res);
                 alert(data.message);
-                selectedSeasonWorkflow.value = workflowData.value.season + 1;
+                selectedSeasonWorkflow.value = data.new_season || (workflowData.value.season + 1);
                 await refreshAll();
             } catch (e) {
                 alert("Error: " + e.message);
@@ -892,6 +936,9 @@ createApp({
             getRegionalTeamsForCurrentTournament,
             getTeamObject,
             getTeamDisplayName,
+            getTeamCountryCode,
+            getTeamFlagUrl,
+            getTeamCountryName,
             generateQualifiers,
             saveMatchScore,
             deleteMatch,

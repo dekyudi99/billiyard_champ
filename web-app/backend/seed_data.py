@@ -69,9 +69,9 @@ def run_seed():
     # 2. Insert Teams
     for t in data['teams']:
         c.execute("""
-            INSERT OR REPLACE INTO teams (id, name, region_id, points, rank, logo)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (t['id'], t['name'], t['region'], t['points'], t['rank'], t['logo']))
+            INSERT OR REPLACE INTO teams (id, name, region_id, points, rank, logo, country_code)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (t['id'], t['name'], t['region'], t['points'], t['rank'], t['logo'], t.get('country_code', '')))
 
     # 3. Insert System Settings
     settings = [

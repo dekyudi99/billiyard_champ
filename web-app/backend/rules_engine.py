@@ -40,7 +40,7 @@ def get_team_standings(conn, season=None, region=None):
     c = conn.cursor()
     if season is None:
         query = """
-            SELECT t.id, t.name, t.region_id, t.points, t.rank, t.logo, 
+            SELECT t.id, t.name, t.region_id, t.points, t.rank, t.logo, t.country_code,
                    t.trofi_m_1st, t.trofi_m_2nd, t.trofi_m_3rd, t.trofi_m_4th,
                    t.trofi_msl_1st, t.trofi_msl_2nd, t.trofi_msl_3rd,
                    t.trofi_mpl_1st, t.trofi_mpl_2nd,
@@ -67,7 +67,7 @@ def get_team_standings(conn, season=None, region=None):
 
     # Hitung statistik khusus untuk season tertentu
     c.execute("""
-        SELECT t.id, t.name, t.region_id, t.logo, r.name as region_name
+        SELECT t.id, t.name, t.region_id, t.logo, t.country_code, r.name as region_name
         FROM teams t
         LEFT JOIN regions r ON t.region_id = r.id
     """)
@@ -135,7 +135,7 @@ def get_region_standings_with_contributors(conn, season=None):
     query = """
         SELECT th.season, th.tournament_id, th.tournament_name, th.tournament_type,
                th.placement, th.team_id, th.region_id, th.points, th.trophy_image, th.trophy_title,
-               tm.name as team_name, tm.logo as team_logo
+               tm.name as team_name, tm.logo as team_logo, tm.country_code as team_country_code
         FROM trophies_history th
         LEFT JOIN teams tm ON th.team_id = tm.id
         WHERE th.tournament_type IN ('M_SERIES', 'MSL')
@@ -172,6 +172,7 @@ def get_region_standings_with_contributors(conn, season=None):
                 'name': th['team_name'] or tid,
                 'region_id': rid,
                 'logo': th['team_logo'],
+                'country_code': th['team_country_code'] or '',
                 'm_points': 0,
                 'msl_points': 0,
                 'total_points': 0,

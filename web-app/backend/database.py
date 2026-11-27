@@ -33,6 +33,7 @@ def init_db():
         points INTEGER DEFAULT 0,
         rank INTEGER DEFAULT 0,
         logo TEXT,
+        country_code TEXT DEFAULT '',
         trofi_m_1st INTEGER DEFAULT 0,
         trofi_m_2nd INTEGER DEFAULT 0,
         trofi_m_3rd INTEGER DEFAULT 0,
@@ -49,10 +50,29 @@ def init_db():
     # Add columns if teams table already existed without them
     c.execute("PRAGMA table_info(teams)")
     existing_cols = [row['name'] for row in c.fetchall()]
-    for col in ['trofi_m_1st', 'trofi_m_2nd', 'trofi_m_3rd', 'trofi_m_4th', 'trofi_msl_1st', 'trofi_msl_2nd', 'trofi_msl_3rd', 'trofi_mpl_1st', 'trofi_mpl_2nd', 'trophies_detail']:
+    for col in ['trofi_m_1st', 'trofi_m_2nd', 'trofi_m_3rd', 'trofi_m_4th', 'trofi_msl_1st', 'trofi_msl_2nd', 'trofi_msl_3rd', 'trofi_mpl_1st', 'trofi_mpl_2nd', 'trophies_detail', 'country_code']:
         if col not in existing_cols:
-            col_type = "TEXT DEFAULT '[]'" if col == 'trophies_detail' else "INTEGER DEFAULT 0"
+            if col == 'trophies_detail':
+                col_type = "TEXT DEFAULT '[]'"
+            elif col == 'country_code':
+                col_type = "TEXT DEFAULT ''"
+            else:
+                col_type = "INTEGER DEFAULT 0"
             c.execute(f"ALTER TABLE teams ADD COLUMN {col} {col_type}")
+
+    # Data migration: Sinkronkan country_code tiap tim dari initial_seed.json (single source of truth)
+    seed_path = os.path.join(os.path.dirname(__file__), "initial_seed.json")
+    if os.path.exists(seed_path):
+        import json
+        with open(seed_path, "r", encoding="utf-8") as sf:
+            seed_data = json.load(sf)
+        for t in seed_data.get("teams", []):
+            cc = t.get("country_code", "")
+            if cc:
+                c.execute(
+                    "UPDATE teams SET country_code = ? WHERE id = ? AND (country_code IS NULL OR country_code != ?)",
+                    (cc, t["id"], cc)
+                )
     
     # Data migration: Pastikan nama tim AP Bren tidak memiliki 'Falcon'
     c.execute("UPDATE teams SET name = 'AP Bren' WHERE id = 'APBR' AND name LIKE '%Falcon%'")
