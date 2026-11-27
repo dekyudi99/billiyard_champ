@@ -130,18 +130,16 @@
                             </div>
 
                             <!-- Team Display -->
-                            <div class="flex items-center space-x-3 my-3">
+                            <div class="flex items-center space-x-2.5 my-3">
+                                <img v-if="getTeamFlagUrl(slot.team_id)" :src="getTeamFlagUrl(slot.team_id)" :title="getTeamCountryName(slot.team_id)" :alt="getTeamCountryName(slot.team_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 <div class="w-14 h-14 rounded-xl bg-slate-950/80 border border-slate-800 p-1 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
                                     <img v-if="slot.team_logo" :src="'/static/logos/' + slot.team_logo" :alt="slot.team_name" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-xl text-slate-600 font-bold">?</span>
                                 </div>
                                 <div class="overflow-hidden">
-                                    <div class="flex items-center space-x-1.5">
-                                        <img v-if="getTeamFlagUrl(slot.team_id)" :src="getTeamFlagUrl(slot.team_id)" :title="getTeamCountryName(slot.team_id)" :alt="getTeamCountryName(slot.team_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
-                                        <h4 class="font-bold text-base text-white truncate" :class="{'text-slate-500 italic': !slot.team_id}">
-                                            {{ slot.team_name || 'Menunggu Hasil...' }}
-                                        </h4>
-                                    </div>
+                                    <h4 class="font-bold text-base text-white truncate" :class="{'text-slate-500 italic': !slot.team_id}">
+                                        {{ slot.team_name || 'Menunggu Hasil...' }}
+                                    </h4>
                                     <span v-if="slot.team_id" class="text-xs font-semibold text-slate-400">
                                         Region: <span class="text-slate-200">{{ slot.region_id }}</span>
                                     </span>
@@ -193,18 +191,16 @@
                             </div>
 
                             <!-- Team Display -->
-                            <div class="flex items-center space-x-3 my-3">
+                            <div class="flex items-center space-x-2.5 my-3">
+                                <img v-if="getTeamFlagUrl(slot.team_id)" :src="getTeamFlagUrl(slot.team_id)" :title="getTeamCountryName(slot.team_id)" :alt="getTeamCountryName(slot.team_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 <div class="w-14 h-14 rounded-xl bg-slate-950/80 border border-slate-800 p-1 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
                                     <img v-if="slot.team_logo" :src="'/static/logos/' + slot.team_logo" :alt="slot.team_name" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-xl text-slate-600 font-bold">?</span>
                                 </div>
                                 <div class="overflow-hidden">
-                                    <div class="flex items-center space-x-1.5">
-                                        <img v-if="getTeamFlagUrl(slot.team_id)" :src="getTeamFlagUrl(slot.team_id)" :title="getTeamCountryName(slot.team_id)" :alt="getTeamCountryName(slot.team_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
-                                        <h4 class="font-bold text-base text-white truncate" :class="{'text-slate-500 italic': !slot.team_id}">
-                                            {{ slot.team_name || 'Menunggu Hasil...' }}
-                                        </h4>
-                                    </div>
+                                    <h4 class="font-bold text-base text-white truncate" :class="{'text-slate-500 italic': !slot.team_id}">
+                                        {{ slot.team_name || 'Menunggu Hasil...' }}
+                                    </h4>
                                     <span v-if="slot.team_id" class="text-xs font-semibold text-slate-400">
                                         Region: <span class="text-slate-200">{{ slot.region_id }}</span>
                                     </span>
@@ -367,12 +363,12 @@
                                         <span v-else class="text-slate-500">#{{ team.rank }}</span>
                                     </td>
                                     <td class="py-3 px-4">
-                                        <div class="flex items-center space-x-3">
+                                        <div class="flex items-center space-x-2.5">
+                                            <img v-if="getTeamFlagUrl(team)" :src="getTeamFlagUrl(team)" :title="getTeamCountryName(team)" :alt="getTeamCountryName(team)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                             <div class="w-9 h-9 rounded-lg bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shrink-0">
                                                 <img v-if="team.logo" :src="'/static/logos/' + team.logo" :alt="team.name" class="max-w-full max-h-full object-contain">
                                                 <span v-else class="text-xs text-slate-600 font-bold">{{ team.id }}</span>
                                             </div>
-                                            <img v-if="getTeamFlagUrl(team)" :src="getTeamFlagUrl(team)" :title="getTeamCountryName(team)" :alt="getTeamCountryName(team)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                             <div>
                                                 <div class="font-bold text-white flex items-center space-x-1.5">
                                                     <span>{{ team.name }}</span>
@@ -522,11 +518,11 @@
                                      @click="openTeamTrophyCabinet(ct, selectedRegionSeasonFilter || null)"
                                      class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-cyan-500/40 cursor-pointer transition">
                                     <div class="flex items-center space-x-2 min-w-0">
+                                        <img v-if="getTeamFlagUrl(ct)" :src="getTeamFlagUrl(ct)" :title="getTeamCountryName(ct)" :alt="getTeamCountryName(ct)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                         <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                             <img v-if="ct.logo" :src="'/static/logos/' + ct.logo" :alt="ct.name" class="max-w-full max-h-full object-contain">
                                             <span v-else class="text-[9px] font-bold text-slate-500">{{ ct.team_id }}</span>
                                         </div>
-                                        <img v-if="getTeamFlagUrl(ct)" :src="getTeamFlagUrl(ct)" :title="getTeamCountryName(ct)" :alt="getTeamCountryName(ct)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                         <div class="min-w-0">
                                             <div class="text-xs font-bold text-white truncate">{{ ct.name }}</div>
                                             <div class="text-[10px] text-slate-400 flex items-center flex-wrap gap-x-1.5">
@@ -750,8 +746,8 @@
                         <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
                             <span class="text-slate-400">Juara:</span>
                             <div class="flex items-center space-x-1.5 font-bold text-amber-400">
-                                <img v-if="t.winner_logo" :src="'/static/logos/' + t.winner_logo" class="w-5 h-5 object-contain">
                                 <img v-if="getTeamFlagUrl(t.winner_id)" :src="getTeamFlagUrl(t.winner_id)" :title="getTeamCountryName(t.winner_id)" :alt="getTeamCountryName(t.winner_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
+                                <img v-if="t.winner_logo" :src="'/static/logos/' + t.winner_logo" class="w-5 h-5 object-contain">
                                 <span>{{ t.winner_name || '(Belum Ditentukan)' }}</span>
                             </div>
                         </div>
@@ -805,11 +801,11 @@
                                     <span>🥇</span> <span>Juara 1</span>
                                 </span>
                                 <div class="flex items-center justify-center space-x-1.5 mb-2">
+                                    <img v-if="getTeamFlagUrl(selectedTournamentData.winner_id)" :src="getTeamFlagUrl(selectedTournamentData.winner_id)" :title="getTeamCountryName(selectedTournamentData.winner_id)" :alt="getTeamCountryName(selectedTournamentData.winner_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                     <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
                                         <img v-if="selectedTournamentData.winner_logo" :src="'/static/logos/' + selectedTournamentData.winner_logo" :alt="selectedTournamentData.winner_name" class="max-w-full max-h-full object-contain">
                                         <span v-else class="text-xs font-bold text-slate-500">?</span>
                                     </div>
-                                    <img v-if="getTeamFlagUrl(selectedTournamentData.winner_id)" :src="getTeamFlagUrl(selectedTournamentData.winner_id)" :title="getTeamCountryName(selectedTournamentData.winner_id)" :alt="getTeamCountryName(selectedTournamentData.winner_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 </div>
                                 <span class="font-bold text-xs sm:text-sm text-white truncate w-full">{{ selectedTournamentData.winner_name || '-' }}</span>
                                 <span class="text-[10px] text-amber-400 font-mono font-bold mt-0.5">{{ selectedTournamentData.winner_id }}</span>
@@ -821,11 +817,11 @@
                                     <span>🥈</span> <span>Runner-up</span>
                                 </span>
                                 <div class="flex items-center justify-center space-x-1.5 mb-2">
+                                    <img v-if="getTeamFlagUrl(selectedTournamentData.runner_up_id)" :src="getTeamFlagUrl(selectedTournamentData.runner_up_id)" :title="getTeamCountryName(selectedTournamentData.runner_up_id)" :alt="getTeamCountryName(selectedTournamentData.runner_up_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                     <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
                                         <img v-if="selectedTournamentData.runner_up_logo" :src="'/static/logos/' + selectedTournamentData.runner_up_logo" :alt="selectedTournamentData.runner_up_name" class="max-w-full max-h-full object-contain">
                                         <span v-else class="text-xs font-bold text-slate-500">?</span>
                                     </div>
-                                    <img v-if="getTeamFlagUrl(selectedTournamentData.runner_up_id)" :src="getTeamFlagUrl(selectedTournamentData.runner_up_id)" :title="getTeamCountryName(selectedTournamentData.runner_up_id)" :alt="getTeamCountryName(selectedTournamentData.runner_up_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 </div>
                                 <span class="font-bold text-xs sm:text-sm text-white truncate w-full">{{ selectedTournamentData.runner_up_name || '-' }}</span>
                                 <span class="text-[10px] text-slate-400 font-mono font-bold mt-0.5">{{ selectedTournamentData.runner_up_id }}</span>
@@ -837,11 +833,11 @@
                                     <span>🥉</span> <span>Peringkat 3</span>
                                 </span>
                                 <div class="flex items-center justify-center space-x-1.5 mb-2">
+                                    <img v-if="getTeamFlagUrl(selectedTournamentData.third_place_id)" :src="getTeamFlagUrl(selectedTournamentData.third_place_id)" :title="getTeamCountryName(selectedTournamentData.third_place_id)" :alt="getTeamCountryName(selectedTournamentData.third_place_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                     <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
                                         <img v-if="selectedTournamentData.third_place_logo" :src="'/static/logos/' + selectedTournamentData.third_place_logo" :alt="selectedTournamentData.third_place_name" class="max-w-full max-h-full object-contain">
                                         <span v-else class="text-xs font-bold text-slate-500">?</span>
                                     </div>
-                                    <img v-if="getTeamFlagUrl(selectedTournamentData.third_place_id)" :src="getTeamFlagUrl(selectedTournamentData.third_place_id)" :title="getTeamCountryName(selectedTournamentData.third_place_id)" :alt="getTeamCountryName(selectedTournamentData.third_place_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 </div>
                                 <span class="font-bold text-xs sm:text-sm text-white truncate w-full">{{ selectedTournamentData.third_place_name || '-' }}</span>
                                 <span class="text-[10px] text-amber-600 font-mono font-bold mt-0.5">{{ selectedTournamentData.third_place_id }}</span>
@@ -853,11 +849,11 @@
                                     <span>🎖️</span> <span>Peringkat 4</span>
                                 </span>
                                 <div class="flex items-center justify-center space-x-1.5 mb-2">
+                                    <img v-if="getTeamFlagUrl(selectedTournamentData.fourth_place_id)" :src="getTeamFlagUrl(selectedTournamentData.fourth_place_id)" :title="getTeamCountryName(selectedTournamentData.fourth_place_id)" :alt="getTeamCountryName(selectedTournamentData.fourth_place_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                     <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
                                         <img v-if="selectedTournamentData.fourth_place_logo" :src="'/static/logos/' + selectedTournamentData.fourth_place_logo" :alt="selectedTournamentData.fourth_place_name" class="max-w-full max-h-full object-contain">
                                         <span v-else class="text-xs font-bold text-slate-500">?</span>
                                     </div>
-                                    <img v-if="getTeamFlagUrl(selectedTournamentData.fourth_place_id)" :src="getTeamFlagUrl(selectedTournamentData.fourth_place_id)" :title="getTeamCountryName(selectedTournamentData.fourth_place_id)" :alt="getTeamCountryName(selectedTournamentData.fourth_place_id)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                                 </div>
                                 <span class="font-bold text-xs sm:text-sm text-white truncate w-full">{{ selectedTournamentData.fourth_place_name || '-' }}</span>
                                 <span class="text-[10px] text-slate-500 font-mono font-bold mt-0.5">{{ selectedTournamentData.fourth_place_id }}</span>
@@ -1017,11 +1013,11 @@
                                              class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                              :class="m.winner_id === m['team' + side + '_id'] ? 'bg-emerald-950/40 text-emerald-300 font-bold border border-emerald-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                             <div class="flex items-center space-x-2 truncate pr-2">
+                                                <img v-if="getTeamFlagUrl(m['team' + side + '_id'])" :src="getTeamFlagUrl(m['team' + side + '_id'])" :title="getTeamCountryName(m['team' + side + '_id'])" :alt="getTeamCountryName(m['team' + side + '_id'])" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                 <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                     <img v-if="m['team' + side + '_logo']" :src="'/static/logos/' + m['team' + side + '_logo']" class="max-w-full max-h-full object-contain">
                                                     <span v-else class="text-[9px] font-bold text-slate-500">{{ m['team' + side + '_id'] ? m['team' + side + '_id'].slice(0, 3) : '?' }}</span>
                                                 </div>
-                                                <img v-if="getTeamFlagUrl(m['team' + side + '_id'])" :src="getTeamFlagUrl(m['team' + side + '_id'])" :title="getTeamCountryName(m['team' + side + '_id'])" :alt="getTeamCountryName(m['team' + side + '_id'])" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                 <span class="truncate text-xs">{{ m['team' + side + '_name'] || m['team' + side + '_id'] || 'TBD' }}</span>
                                             </div>
                                             <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1070,11 +1066,11 @@
                                                 <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                      :class="m.winner_id === m.team1_id ? 'bg-cyan-950/40 text-cyan-300 font-bold border border-cyan-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                     <div class="flex items-center space-x-2 truncate pr-2">
+                                                        <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                             <img v-if="m.team1_logo" :src="'/static/logos/' + m.team1_logo" class="max-w-full max-h-full object-contain">
                                                             <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team1_id ? m.team1_id.slice(0, 3) : '?' }}</span>
                                                         </div>
-                                                        <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <span class="truncate text-xs">{{ m.team1_name || m.team1_id || 'TBD' }}</span>
                                                     </div>
                                                     <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1087,11 +1083,11 @@
                                                 <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                      :class="m.winner_id === m.team2_id ? 'bg-cyan-950/40 text-cyan-300 font-bold border border-cyan-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                     <div class="flex items-center space-x-2 truncate pr-2">
+                                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                             <img v-if="m.team2_logo" :src="'/static/logos/' + m.team2_logo" class="max-w-full max-h-full object-contain">
                                                             <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team2_id ? m.team2_id.slice(0, 3) : '?' }}</span>
                                                         </div>
-                                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <span class="truncate text-xs">{{ m.team2_name || m.team2_id || 'TBD' }}</span>
                                                     </div>
                                                     <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1137,11 +1133,11 @@
                                                 <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                      :class="m.winner_id === m.team1_id ? 'bg-purple-950/40 text-purple-300 font-bold border border-purple-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                     <div class="flex items-center space-x-2 truncate pr-2">
+                                                        <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                             <img v-if="m.team1_logo" :src="'/static/logos/' + m.team1_logo" class="max-w-full max-h-full object-contain">
                                                             <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team1_id ? m.team1_id.slice(0, 3) : '?' }}</span>
                                                         </div>
-                                                        <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <span class="truncate text-xs">{{ m.team1_name || m.team1_id || 'TBD' }}</span>
                                                     </div>
                                                     <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1154,11 +1150,11 @@
                                                 <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                      :class="m.winner_id === m.team2_id ? 'bg-purple-950/40 text-purple-300 font-bold border border-purple-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                     <div class="flex items-center space-x-2 truncate pr-2">
+                                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                             <img v-if="m.team2_logo" :src="'/static/logos/' + m.team2_logo" class="max-w-full max-h-full object-contain">
                                                             <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team2_id ? m.team2_id.slice(0, 3) : '?' }}</span>
                                                         </div>
-                                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                         <span class="truncate text-xs">{{ m.team2_name || m.team2_id || 'TBD' }}</span>
                                                     </div>
                                                     <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1189,12 +1185,12 @@
                                     <!-- Team 1 -->
                                     <div class="flex items-center justify-between p-2 rounded-xl transition-all"
                                          :class="playoffGrandFinal.winner_id === playoffGrandFinal.team1_id ? 'bg-amber-500/20 border border-amber-500/50' : 'bg-slate-900/60'">
-                                        <div class="flex items-center space-x-3 truncate">
+                                        <div class="flex items-center space-x-2.5 truncate">
+                                            <img v-if="getTeamFlagUrl(playoffGrandFinal.team1_id)" :src="getTeamFlagUrl(playoffGrandFinal.team1_id)" :title="getTeamCountryName(playoffGrandFinal.team1_id)" :alt="getTeamCountryName(playoffGrandFinal.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shrink-0 shadow-inner">
                                                 <img v-if="playoffGrandFinal.team1_logo" :src="'/static/logos/' + playoffGrandFinal.team1_logo" class="max-w-full max-h-full object-contain">
                                                 <span v-else class="text-xs font-bold text-slate-500">?</span>
                                             </div>
-                                            <img v-if="getTeamFlagUrl(playoffGrandFinal.team1_id)" :src="getTeamFlagUrl(playoffGrandFinal.team1_id)" :title="getTeamCountryName(playoffGrandFinal.team1_id)" :alt="getTeamCountryName(playoffGrandFinal.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div>
                                                 <h6 class="font-bold text-sm text-white truncate">{{ playoffGrandFinal.team1_name || playoffGrandFinal.team1_id }}</h6>
                                                 <span v-if="playoffGrandFinal.winner_id === playoffGrandFinal.team1_id" class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">👑 JUARA</span>
@@ -1209,12 +1205,12 @@
                                     <!-- Team 2 -->
                                     <div class="flex items-center justify-between p-2 rounded-xl transition-all"
                                          :class="playoffGrandFinal.winner_id === playoffGrandFinal.team2_id ? 'bg-amber-500/20 border border-amber-500/50' : 'bg-slate-900/60'">
-                                        <div class="flex items-center space-x-3 truncate">
+                                        <div class="flex items-center space-x-2.5 truncate">
+                                            <img v-if="getTeamFlagUrl(playoffGrandFinal.team2_id)" :src="getTeamFlagUrl(playoffGrandFinal.team2_id)" :title="getTeamCountryName(playoffGrandFinal.team2_id)" :alt="getTeamCountryName(playoffGrandFinal.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div class="w-9 h-9 rounded-xl bg-slate-950 border border-slate-800 p-1 flex items-center justify-center shrink-0 shadow-inner">
                                                 <img v-if="playoffGrandFinal.team2_logo" :src="'/static/logos/' + playoffGrandFinal.team2_logo" class="max-w-full max-h-full object-contain">
                                                 <span v-else class="text-xs font-bold text-slate-500">?</span>
                                             </div>
-                                            <img v-if="getTeamFlagUrl(playoffGrandFinal.team2_id)" :src="getTeamFlagUrl(playoffGrandFinal.team2_id)" :title="getTeamCountryName(playoffGrandFinal.team2_id)" :alt="getTeamCountryName(playoffGrandFinal.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div>
                                                 <h6 class="font-bold text-sm text-white truncate">{{ playoffGrandFinal.team2_name || playoffGrandFinal.team2_id }}</h6>
                                                 <span v-if="playoffGrandFinal.winner_id === playoffGrandFinal.team2_id" class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">👑 JUARA</span>
@@ -1246,11 +1242,11 @@
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                         <div v-for="t in swissQualifiedTeams" :key="t.id"
                                              class="flex items-center space-x-1.5 bg-slate-950/80 p-1.5 rounded-lg border border-emerald-500/30">
+                                            <img v-if="getTeamFlagUrl(t.id)" :src="getTeamFlagUrl(t.id)" :title="getTeamCountryName(t.id)" :alt="getTeamCountryName(t.id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div class="w-6 h-6 rounded bg-slate-900 p-0.5 flex items-center justify-center shrink-0">
                                                 <img v-if="t.logo" :src="'/static/logos/' + t.logo" class="max-w-full max-h-full object-contain">
                                                 <span v-else class="text-[9px] font-bold text-slate-400">{{ t.id }}</span>
                                             </div>
-                                            <img v-if="getTeamFlagUrl(t.id)" :src="getTeamFlagUrl(t.id)" :title="getTeamCountryName(t.id)" :alt="getTeamCountryName(t.id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <span class="text-xs font-bold text-white truncate">{{ t.name }}</span>
                                         </div>
                                     </div>
@@ -1268,11 +1264,11 @@
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                         <div v-for="t in swissEliminatedTeams" :key="t.id"
                                              class="flex items-center space-x-1.5 bg-slate-950/80 p-1.5 rounded-lg border border-rose-500/30 opacity-70">
+                                            <img v-if="getTeamFlagUrl(t.id)" :src="getTeamFlagUrl(t.id)" :title="getTeamCountryName(t.id)" :alt="getTeamCountryName(t.id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <div class="w-6 h-6 rounded bg-slate-900 p-0.5 flex items-center justify-center shrink-0">
                                                 <img v-if="t.logo" :src="'/static/logos/' + t.logo" class="max-w-full max-h-full object-contain">
                                                 <span v-else class="text-[9px] font-bold text-slate-400">{{ t.id }}</span>
                                             </div>
-                                            <img v-if="getTeamFlagUrl(t.id)" :src="getTeamFlagUrl(t.id)" :title="getTeamCountryName(t.id)" :alt="getTeamCountryName(t.id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                             <span class="text-xs font-medium text-slate-300 truncate">{{ t.name }}</span>
                                         </div>
                                     </div>
@@ -1376,11 +1372,11 @@
                                                     <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                          :class="m.winner_id === m.team1_id ? 'bg-cyan-950/40 text-cyan-300 font-bold border border-cyan-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                         <div class="flex items-center space-x-2 truncate pr-2">
+                                                            <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                             <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                                 <img v-if="m.team1_logo" :src="'/static/logos/' + m.team1_logo" class="max-w-full max-h-full object-contain">
                                                                 <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team1_id ? m.team1_id.slice(0, 3) : '?' }}</span>
                                                             </div>
-                                                            <img v-if="getTeamFlagUrl(m.team1_id)" :src="getTeamFlagUrl(m.team1_id)" :title="getTeamCountryName(m.team1_id)" :alt="getTeamCountryName(m.team1_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                             <span class="truncate text-xs">{{ m.team1_name || m.team1_id }}</span>
                                                         </div>
                                                         <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1393,11 +1389,11 @@
                                                     <div class="flex items-center justify-between p-1.5 rounded-lg transition-colors"
                                                          :class="m.winner_id === m.team2_id ? 'bg-cyan-950/40 text-cyan-300 font-bold border border-cyan-500/30' : 'text-slate-300 hover:bg-slate-800/30'">
                                                         <div class="flex items-center space-x-2 truncate pr-2">
+                                                            <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                             <div class="w-6 h-6 rounded bg-slate-950 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                                                 <img v-if="m.team2_logo" :src="'/static/logos/' + m.team2_logo" class="max-w-full max-h-full object-contain">
                                                                 <span v-else class="text-[9px] font-bold text-slate-500">{{ m.team2_id ? m.team2_id.slice(0, 3) : '?' }}</span>
                                                             </div>
-                                                            <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                                             <span class="truncate text-xs">{{ m.team2_name || m.team2_id }}</span>
                                                         </div>
                                                         <span class="font-mono font-black text-xs px-2 py-0.5 rounded"
@@ -1446,10 +1442,10 @@
 
                                     <!-- Team 2 -->
                                     <div class="flex items-center justify-start space-x-2 flex-1 truncate" :class="m.winner_id === m.team2_id ? 'text-emerald-400 font-bold' : 'text-slate-300'">
+                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                         <div class="w-6 h-6 rounded bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                             <img v-if="m.team2_logo" :src="'/static/logos/' + m.team2_logo" class="max-w-full max-h-full object-contain">
                                         </div>
-                                        <img v-if="getTeamFlagUrl(m.team2_id)" :src="getTeamFlagUrl(m.team2_id)" :title="getTeamCountryName(m.team2_id)" :alt="getTeamCountryName(m.team2_id)" class="w-3.5 h-2.5 object-cover rounded-[2px] border border-white/20 shrink-0">
                                         <span class="truncate text-xs sm:text-sm">{{ m.team2_name || m.team2_id }}</span>
                                     </div>
                                 </div>
@@ -1511,11 +1507,11 @@
                             </div>
                             <!-- Team selector row (Full Width) -->
                             <div class="flex items-center space-x-2">
+                                <img v-if="getTeamFlagUrl(matchEditForm.team1_id)" :src="getTeamFlagUrl(matchEditForm.team1_id)" :title="getTeamCountryName(matchEditForm.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 p-1 flex items-center justify-center shrink-0">
                                     <img v-if="getTeamObject(matchEditForm.team1_id)?.logo" :src="'/static/logos/' + getTeamObject(matchEditForm.team1_id).logo" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-xs font-bold text-slate-500">?</span>
                                 </div>
-                                <img v-if="getTeamFlagUrl(matchEditForm.team1_id)" :src="getTeamFlagUrl(matchEditForm.team1_id)" :title="getTeamCountryName(matchEditForm.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <select v-model="matchEditForm.team1_id" @change="onTeamSelectChange"
                                         class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
                                     <option value="">-- Pilih Tim 1 --</option>
@@ -1569,11 +1565,11 @@
                             </div>
                             <!-- Team selector row (Full Width) -->
                             <div class="flex items-center space-x-2">
+                                <img v-if="getTeamFlagUrl(matchEditForm.team2_id)" :src="getTeamFlagUrl(matchEditForm.team2_id)" :title="getTeamCountryName(matchEditForm.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <div class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 p-1 flex items-center justify-center shrink-0">
                                     <img v-if="getTeamObject(matchEditForm.team2_id)?.logo" :src="'/static/logos/' + getTeamObject(matchEditForm.team2_id).logo" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-xs font-bold text-slate-500">?</span>
                                 </div>
-                                <img v-if="getTeamFlagUrl(matchEditForm.team2_id)" :src="getTeamFlagUrl(matchEditForm.team2_id)" :title="getTeamCountryName(matchEditForm.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <select v-model="matchEditForm.team2_id" @change="onTeamSelectChange"
                                         class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-cyan-500 focus:outline-none">
                                     <option value="">-- Pilih Tim 2 --</option>
@@ -1707,11 +1703,11 @@
                         <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
                             <span class="text-[11px] font-bold text-slate-400 block uppercase">Tim 1</span>
                             <div class="flex items-center space-x-2">
+                                <img v-if="getTeamFlagUrl(swissMatchForm.team1_id)" :src="getTeamFlagUrl(swissMatchForm.team1_id)" :title="getTeamCountryName(swissMatchForm.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <div class="w-7 h-7 rounded bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                     <img v-if="getTeamObject(swissMatchForm.team1_id)?.logo" :src="'/static/logos/' + getTeamObject(swissMatchForm.team1_id).logo" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-[10px] font-bold text-slate-500">?</span>
                                 </div>
-                                <img v-if="getTeamFlagUrl(swissMatchForm.team1_id)" :src="getTeamFlagUrl(swissMatchForm.team1_id)" :title="getTeamCountryName(swissMatchForm.team1_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <select v-model="swissMatchForm.team1_id" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none">
                                     <option value="">-- Pilih Tim 1 --</option>
                                     <option v-for="t in teams" :key="'sw-t1-' + t.id" :value="t.id">
@@ -1725,11 +1721,11 @@
                         <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
                             <span class="text-[11px] font-bold text-slate-400 block uppercase">Tim 2</span>
                             <div class="flex items-center space-x-2">
+                                <img v-if="getTeamFlagUrl(swissMatchForm.team2_id)" :src="getTeamFlagUrl(swissMatchForm.team2_id)" :title="getTeamCountryName(swissMatchForm.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <div class="w-7 h-7 rounded bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
                                     <img v-if="getTeamObject(swissMatchForm.team2_id)?.logo" :src="'/static/logos/' + getTeamObject(swissMatchForm.team2_id).logo" class="max-w-full max-h-full object-contain">
                                     <span v-else class="text-[10px] font-bold text-slate-500">?</span>
                                 </div>
-                                <img v-if="getTeamFlagUrl(swissMatchForm.team2_id)" :src="getTeamFlagUrl(swissMatchForm.team2_id)" :title="getTeamCountryName(swissMatchForm.team2_id)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shrink-0">
                                 <select v-model="swissMatchForm.team2_id" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-cyan-500 focus:outline-none">
                                     <option value="">-- Pilih Tim 2 --</option>
                                     <option v-for="t in teams" :key="'sw-t2-' + t.id" :value="t.id">
@@ -1766,14 +1762,12 @@
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-800">
                         <div class="flex items-center space-x-3">
+                            <img v-if="getTeamFlagUrl(selectedTeamForCabinet)" :src="getTeamFlagUrl(selectedTeamForCabinet)" :title="getTeamCountryName(selectedTeamForCabinet)" :alt="getTeamCountryName(selectedTeamForCabinet)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
                             <div class="w-12 h-12 bg-slate-950 rounded-xl border border-slate-800 p-1 flex items-center justify-center">
                                 <img v-if="selectedTeamForCabinet.logo" :src="'/static/logos/' + selectedTeamForCabinet.logo" class="max-w-full max-h-full object-contain">
                             </div>
                             <div>
-                                <div class="flex items-center space-x-2">
-                                    <img v-if="getTeamFlagUrl(selectedTeamForCabinet)" :src="getTeamFlagUrl(selectedTeamForCabinet)" :title="getTeamCountryName(selectedTeamForCabinet)" :alt="getTeamCountryName(selectedTeamForCabinet)" class="w-5 h-3.5 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
-                                    <h3 class="text-xl font-bold text-white">{{ selectedTeamForCabinet.name }}</h3>
-                                </div>
+                                <h3 class="text-xl font-bold text-white">{{ selectedTeamForCabinet.name }}</h3>
                                 <p class="text-xs text-slate-400">Region: {{ selectedTeamForCabinet.region_id }}<span v-if="getTeamCountryName(selectedTeamForCabinet)"> ({{ getTeamCountryName(selectedTeamForCabinet) }})</span> • Total Poin: <strong class="text-cyan-400 font-mono">{{ selectedTeamForCabinet.points }} Pts</strong></p>
                             </div>
                         </div>
