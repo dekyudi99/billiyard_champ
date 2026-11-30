@@ -31,7 +31,10 @@ createApp({
         const seasonalTeams = ref([]);
         const selectedRegionSeasonFilter = ref('');
         const seasonalRegions = ref([]);
-        const tournamentTypeFilter = ref('ALL');
+        const tournamentCategoryTab = ref('NATIONAL'); // 'NATIONAL' | 'INTERNATIONAL'
+        const nationalRegionTab = ref('ALL'); // 'ALL' | 'AM' | 'ID' | 'MEA' | 'MY' | 'PEL' | 'PH' | 'SEA'
+        const internationalTypeTab = ref('ALL'); // 'ALL' | 'MSL' | 'M_SERIES'
+        const tournamentSeasonFilter = ref('');
         const selectedTrophySeasonFilter = ref('');
         const selectedSeasonWorkflow = ref(4);
 
@@ -613,9 +616,25 @@ createApp({
         });
 
         const filteredTournaments = computed(() => {
-            if (tournamentTypeFilter.value === 'ALL') return tournaments.value;
-            return tournaments.value.filter(t => t.type === tournamentTypeFilter.value);
+            let list = tournaments.value;
+            if (tournamentSeasonFilter.value) {
+                list = list.filter(t => t.season === parseInt(tournamentSeasonFilter.value));
+            }
+            if (tournamentCategoryTab.value === 'NATIONAL') {
+                list = list.filter(t => t.type === 'MPL');
+                if (nationalRegionTab.value && nationalRegionTab.value !== 'ALL') {
+                    list = list.filter(t => t.region_id === nationalRegionTab.value);
+                }
+                return list;
+            }
+            list = list.filter(t => t.type === 'MSL' || t.type === 'M_SERIES');
+            if (internationalTypeTab.value && internationalTypeTab.value !== 'ALL') {
+                list = list.filter(t => t.type === internationalTypeTab.value);
+            }
+            return list;
         });
+
+        const nationalRegionsOrder = ['ID', 'PH', 'MY', 'SEA', 'PEL', 'MEA', 'AM'];
 
         const filteredTrophiesHistory = computed(() => {
             if (!selectedTrophySeasonFilter.value) return trophiesHistory.value;
@@ -900,11 +919,17 @@ createApp({
             selectedTournamentData,
             selectedRegionFilter,
             selectedTeamSeasonFilter,
+            fetchSeasonalTeams,
             setTeamSeasonFilter,
             selectedRegionSeasonFilter,
+            fetchSeasonalRegions,
             setRegionSeasonFilter,
             displayedRegions,
-            tournamentTypeFilter,
+            tournamentCategoryTab,
+            nationalRegionTab,
+            internationalTypeTab,
+            tournamentSeasonFilter,
+            nationalRegionsOrder,
             settingsForm,
             availableSeasons,
             filteredTeams,

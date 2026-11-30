@@ -233,19 +233,14 @@
                     </div>
 
                     <div class="flex flex-col sm:items-end gap-2">
-                        <!-- Filter by Season (All-Time vs Per Season) -->
-                        <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 sm:pb-0">
-                            <span class="text-[11px] font-bold uppercase text-slate-500 mr-1 shrink-0">Periode:</span>
-                            <button @click="setTeamSeasonFilter('')"
-                                    :class="selectedTeamSeasonFilter === '' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
-                                    class="px-3 py-1.5 rounded-lg text-xs transition shrink-0">
-                                All-Time
-                            </button>
-                            <button v-for="s in availableSeasons" :key="'team-s-' + s" @click="setTeamSeasonFilter(s)"
-                                    :class="selectedTeamSeasonFilter === s ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
-                                    class="px-3 py-1.5 rounded-lg text-xs transition shrink-0">
-                                Season {{ s }}
-                            </button>
+                        <!-- Filter by Season Dropdown (All-Time vs Per Season) -->
+                        <div class="flex items-center space-x-2">
+                            <span class="text-[11px] font-bold uppercase text-slate-400 shrink-0">Periode:</span>
+                            <select v-model="selectedTeamSeasonFilter" @change="fetchSeasonalTeams"
+                                    class="bg-slate-900 border border-slate-700 hover:border-amber-400/60 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
+                                <option value="">All-Time (Semua Season)</option>
+                                <option v-for="s in availableSeasons" :key="'team-s-' + s" :value="s">Season {{ s }}</option>
+                            </select>
                         </div>
 
                         <!-- Filter by Region -->
@@ -444,7 +439,7 @@
 
             <!-- 3. TAB: BASE REGION -->
             <section v-if="currentTab === 'base-region'" class="space-y-6 animate-fadeIn">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="text-2xl font-black tracking-tight text-white">
                             BASE REGION - {{ selectedRegionSeasonFilter ? 'SEASON ' + selectedRegionSeasonFilter : 'ALL-TIME' }} COEFFICIENT
@@ -455,88 +450,103 @@
                         </p>
                     </div>
 
-                    <!-- Filter by Season -->
-                    <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 lg:pb-0">
-                        <span class="text-[11px] font-bold uppercase text-slate-500 mr-1 shrink-0">Periode:</span>
-                        <button @click="setRegionSeasonFilter('')"
-                                :class="selectedRegionSeasonFilter === '' ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
-                                class="px-3 py-1.5 rounded-lg text-xs transition shrink-0">
-                            All-Time
-                        </button>
-                        <button v-for="s in availableSeasons" :key="'reg-s-' + s" @click="setRegionSeasonFilter(s)"
-                                :class="selectedRegionSeasonFilter === s ? 'bg-amber-400 text-slate-950 font-black shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
-                                class="px-3 py-1.5 rounded-lg text-xs transition shrink-0">
-                            Season {{ s }}
-                        </button>
+                    <!-- Filter by Season Dropdown -->
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span class="text-[11px] font-bold uppercase text-slate-400 shrink-0">Periode:</span>
+                        <select v-model="selectedRegionSeasonFilter" @change="fetchSeasonalRegions"
+                                class="bg-slate-900 border border-slate-700 hover:border-amber-400/60 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none">
+                            <option value="">All-Time (Semua Season)</option>
+                            <option v-for="s in availableSeasons" :key="'reg-s-' + s" :value="s">Season {{ s }}</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Single-Row List Layout by Rank (Responsive across all screen sizes) -->
+                <div class="flex flex-col space-y-4">
                     <div v-for="reg in displayedRegions" :key="reg.id"
-                         class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 relative overflow-hidden backdrop-blur-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-950 border border-slate-800 text-cyan-400">
-                                    {{ reg.id }}
-                                </span>
-                                <span class="text-sm font-extrabold" :class="reg.rank === 1 ? 'text-amber-400' : 'text-slate-400'">
-                                    Peringkat #{{ reg.rank }}
-                                </span>
-                            </div>
-
-                            <h3 class="text-xl font-bold text-white mb-1">{{ reg.name }}</h3>
-                            <div class="text-3xl font-black text-cyan-400 font-mono mb-4">
-                                {{ reg.total_points.toLocaleString() }} <span class="text-xs text-slate-500 font-normal">Poin Internasional</span>
-                            </div>
-
-                            <div class="space-y-2 text-xs border-t border-slate-800 pt-3 text-slate-400">
-                                <div class="flex justify-between">
-                                    <span>M Championship Points:</span>
-                                    <span class="font-bold text-slate-200">{{ reg.m_points.toLocaleString() }}</span>
+                         :class="{
+                             'border-amber-500/40 bg-amber-500/5': reg.rank === 1,
+                             'border-slate-700 bg-slate-900/70': reg.rank === 2 || reg.rank === 3,
+                             'border-slate-800 bg-slate-900/50': reg.rank > 3
+                         }"
+                         class="w-full border rounded-2xl p-4 sm:p-6 relative overflow-hidden backdrop-blur-sm transition-all">
+                        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5 lg:gap-8">
+                            <!-- Left: Rank, Region Info, Points & Progress -->
+                            <div class="w-full lg:w-[36%] shrink-0 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="text-base font-extrabold"
+                                              :class="reg.rank === 1 ? 'text-amber-400' : (reg.rank === 2 ? 'text-slate-200' : (reg.rank === 3 ? 'text-amber-600' : 'text-slate-400'))">
+                                            <template v-if="reg.rank === 1">🥇 #1</template>
+                                            <template v-else-if="reg.rank === 2">🥈 #2</template>
+                                            <template v-else-if="reg.rank === 3">🥉 #3</template>
+                                            <template v-else>#{{ reg.rank }}</template>
+                                        </span>
+                                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-950 border border-slate-800 text-cyan-400">
+                                            {{ reg.id }}
+                                        </span>
+                                    </div>
+                                    <span class="text-[11px] font-mono text-slate-400 lg:hidden">
+                                        {{ reg.contributing_teams?.length || 0 }} Tim Penyumbang
+                                    </span>
                                 </div>
-                                <div class="flex justify-between">
-                                    <span>MSL Championship Points:</span>
-                                    <span class="font-bold text-slate-200">{{ reg.msl_points.toLocaleString() }}</span>
+
+                                <div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-white">{{ reg.name }}</h3>
+                                    <div class="text-2xl sm:text-3xl font-black text-cyan-400 font-mono mt-0.5">
+                                        {{ reg.total_points.toLocaleString() }} <span class="text-xs text-slate-500 font-normal">Poin Internasional</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2 text-xs border-t border-slate-800/80 pt-3 text-slate-400">
+                                    <div class="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/70">
+                                        <div class="text-[10px] uppercase tracking-wider text-slate-500">M Points</div>
+                                        <div class="font-bold text-amber-400 font-mono text-sm">{{ reg.m_points.toLocaleString() }}</div>
+                                    </div>
+                                    <div class="bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/70">
+                                        <div class="text-[10px] uppercase tracking-wider text-slate-500">MSL Points</div>
+                                        <div class="font-bold text-purple-400 font-mono text-sm">{{ reg.msl_points.toLocaleString() }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Progress Bar Visual -->
+                                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full" 
+                                         :style="{ width: ((reg.total_points / (displayedRegions[0]?.total_points || 1)) * 100) + '%' }"></div>
                                 </div>
                             </div>
 
-                            <!-- Progress Bar Visual -->
-                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden mt-4">
-                                <div class="bg-gradient-to-r from-cyan-500 to-blue-500 h-full rounded-full" 
-                                     :style="{ width: ((reg.total_points / (displayedRegions[0]?.total_points || 1)) * 100) + '%' }"></div>
-                            </div>
-                        </div>
-
-                        <!-- Tim Penyumbang Poin Internasional -->
-                        <div class="mt-4 pt-3 border-t border-slate-800/80 space-y-2">
-                            <div class="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-slate-400">
-                                <span>Tim Penyumbang Poin</span>
-                                <span class="text-slate-500 font-mono">{{ reg.contributing_teams?.length || 0 }} Tim</span>
-                            </div>
-                            <div v-if="reg.contributing_teams && reg.contributing_teams.length > 0" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                                <div v-for="ct in reg.contributing_teams" :key="reg.id + '-' + ct.team_id"
-                                     @click="openTeamTrophyCabinet(ct, selectedRegionSeasonFilter || null)"
-                                     class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-cyan-500/40 cursor-pointer transition">
-                                    <div class="flex items-center space-x-2 min-w-0">
-                                        <img v-if="getTeamFlagUrl(ct)" :src="getTeamFlagUrl(ct)" :title="getTeamCountryName(ct)" :alt="getTeamCountryName(ct)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
-                                        <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
-                                            <img v-if="ct.logo" :src="'/static/logos/' + ct.logo" :alt="ct.name" class="max-w-full max-h-full object-contain">
-                                            <span v-else class="text-[9px] font-bold text-slate-500">{{ ct.team_id }}</span>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <div class="text-xs font-bold text-white truncate">{{ ct.name }}</div>
-                                            <div class="text-[10px] text-slate-400 flex items-center flex-wrap gap-x-1.5">
-                                                <span v-if="ct.m_points > 0" class="text-amber-400 font-semibold">M: {{ ct.m_points.toLocaleString() }}</span>
-                                                <span v-if="ct.msl_points > 0" class="text-purple-400 font-semibold">MSL: {{ ct.msl_points.toLocaleString() }}</span>
-                                                <span class="text-slate-500">• {{ ct.trophies.length }} Trofi</span>
+                            <!-- Right: Tim Penyumbang Poin Internasional -->
+                            <div class="flex-1 border-t lg:border-t-0 lg:border-l border-slate-800/80 pt-4 lg:pt-0 lg:pl-6 space-y-2.5">
+                                <div class="flex items-center justify-between text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                                    <span>Tim Penyumbang Poin</span>
+                                    <span class="text-slate-500 font-mono">{{ reg.contributing_teams?.length || 0 }} Tim</span>
+                                </div>
+                                <div v-if="reg.contributing_teams && reg.contributing_teams.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                                    <div v-for="ct in reg.contributing_teams" :key="reg.id + '-' + ct.team_id"
+                                         @click="openTeamTrophyCabinet(ct, selectedRegionSeasonFilter || null)"
+                                         class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/80 hover:border-cyan-500/40 cursor-pointer transition">
+                                        <div class="flex items-center space-x-2 min-w-0">
+                                            <img v-if="getTeamFlagUrl(ct)" :src="getTeamFlagUrl(ct)" :title="getTeamCountryName(ct)" :alt="getTeamCountryName(ct)" class="w-4 h-3 object-cover rounded-[2px] border border-white/20 shadow-sm shrink-0">
+                                            <div class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 p-0.5 flex items-center justify-center shrink-0">
+                                                <img v-if="ct.logo" :src="'/static/logos/' + ct.logo" :alt="ct.name" class="max-w-full max-h-full object-contain">
+                                                <span v-else class="text-[9px] font-bold text-slate-500">{{ ct.team_id }}</span>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-bold text-white truncate">{{ ct.name }}</div>
+                                                <div class="text-[10px] text-slate-400 flex items-center flex-wrap gap-x-1.5">
+                                                    <span v-if="ct.m_points > 0" class="text-amber-400 font-semibold">M: {{ ct.m_points.toLocaleString() }}</span>
+                                                    <span v-if="ct.msl_points > 0" class="text-purple-400 font-semibold">MSL: {{ ct.msl_points.toLocaleString() }}</span>
+                                                    <span class="text-slate-500">• {{ ct.trophies.length }} Trofi</span>
+                                                </div>
                                             </div>
                                         </div>
+                                        <span class="text-xs font-mono font-black text-cyan-400 shrink-0">+{{ ct.total_points.toLocaleString() }}</span>
                                     </div>
-                                    <span class="text-xs font-mono font-black text-cyan-400 shrink-0">+{{ ct.total_points.toLocaleString() }}</span>
                                 </div>
-                            </div>
-                            <div v-else class="text-[11px] text-slate-600 italic py-2.5 text-center bg-slate-950/40 rounded-lg border border-slate-800/40">
-                                Belum ada tim penyumbang poin internasional.
+                                <div v-else class="text-[11px] text-slate-600 italic py-4 text-center bg-slate-950/40 rounded-xl border border-slate-800/40">
+                                    Belum ada tim penyumbang poin internasional.
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -703,17 +713,72 @@
             <section v-if="currentTab === 'tournaments'" class="space-y-6 animate-fadeIn">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-2xl font-black tracking-tight text-white">DOKUMENTASI & BAGAN TURNAMEN</h2>
-                        <p class="text-xs sm:text-sm text-slate-400">Jelajahi dan perbarui seluruh pertandingan di MPL Regional, MSL, dan M-Series.</p>
+                        <h2 class="text-2xl font-black tracking-tight text-white">DOKUMENTASI &amp; BAGAN TURNAMEN</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Jelajahi dan perbarui seluruh pertandingan di liga National (MPL Regional) dan International (MSL &amp; M-Series).</p>
                     </div>
 
-                    <!-- Category Filters -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button v-for="cat in ['ALL', 'MPL', 'MSL', 'M_SERIES']" :key="cat"
-                                @click="tournamentTypeFilter = cat"
-                                :class="tournamentTypeFilter === cat ? 'bg-cyan-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+                    <!-- Filter Season Dropdown -->
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <span class="text-[11px] font-bold uppercase text-slate-400 shrink-0">Season:</span>
+                        <select v-model="tournamentSeasonFilter"
+                                class="bg-slate-900 border border-slate-700 hover:border-cyan-500/60 rounded-lg px-3 py-1.5 text-xs font-semibold text-white focus:border-cyan-500 focus:outline-none">
+                            <option value="">Semua Season</option>
+                            <option v-for="s in availableSeasons" :key="'tourney-s-' + s" :value="s">Season {{ s }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Level 1 Category Tabs: National vs International + Level 2 Sub-tabs -->
+                <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
+                    <!-- Main Category Tabs -->
+                    <div class="flex items-center space-x-2 border-b border-slate-800 pb-3">
+                        <button @click="tournamentCategoryTab = 'NATIONAL'"
+                                :class="tournamentCategoryTab === 'NATIONAL' ? 'bg-gradient-to-r from-blue-500 to-cyan-500 text-slate-950 font-black shadow-lg' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+                                class="px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center space-x-2">
+                            <span>🏠</span>
+                            <span>National</span>
+                        </button>
+                        <button @click="tournamentCategoryTab = 'INTERNATIONAL'"
+                                :class="tournamentCategoryTab === 'INTERNATIONAL' ? 'bg-gradient-to-r from-amber-500 to-purple-500 text-slate-950 font-black shadow-lg' : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'"
+                                class="px-4 py-2 rounded-xl text-xs sm:text-sm transition flex items-center space-x-2">
+                            <span>🌍</span>
+                            <span>International</span>
+                        </button>
+                    </div>
+
+                    <!-- Sub-tabs: National (MPL per Region) -->
+                    <div v-if="tournamentCategoryTab === 'NATIONAL'" class="flex flex-wrap items-center gap-2">
+                        <button @click="nationalRegionTab = 'ALL'"
+                                :class="nationalRegionTab === 'ALL' ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'"
                                 class="px-3 py-1.5 rounded-lg text-xs transition">
-                            {{ cat }}
+                            Semua MPL
+                        </button>
+                        <button v-for="regCode in nationalRegionsOrder" :key="'nat-' + regCode"
+                                @click="nationalRegionTab = regCode"
+                                :class="nationalRegionTab === regCode ? 'bg-cyan-500 text-slate-950 font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'"
+                                class="px-3 py-1.5 rounded-lg text-xs transition">
+                            MPL {{ regCode }}
+                        </button>
+                    </div>
+
+                    <!-- Sub-tabs: International (MSL & M-Series) -->
+                    <div v-else class="flex flex-wrap items-center gap-2">
+                        <button @click="internationalTypeTab = 'ALL'"
+                                :class="internationalTypeTab === 'ALL' ? 'bg-amber-400 text-slate-950 font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'"
+                                class="px-3 py-1.5 rounded-lg text-xs transition">
+                            Semua International
+                        </button>
+                        <button @click="internationalTypeTab = 'MSL'"
+                                :class="internationalTypeTab === 'MSL' ? 'bg-purple-500 text-white font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'"
+                                class="px-3 py-1.5 rounded-lg text-xs transition flex items-center space-x-1.5">
+                            <span>🏆</span>
+                            <span>MSL</span>
+                        </button>
+                        <button @click="internationalTypeTab = 'M_SERIES'"
+                                :class="internationalTypeTab === 'M_SERIES' ? 'bg-amber-500 text-slate-950 font-bold shadow' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'"
+                                class="px-3 py-1.5 rounded-lg text-xs transition flex items-center space-x-1.5">
+                            <span>👑</span>
+                            <span>M (World Championship)</span>
                         </button>
                     </div>
                 </div>
@@ -1809,6 +1874,6 @@
     </div>
 
     <!-- Main Vue App Script -->
-    <script src="app.js?v=3.6"></script>
+    <script src="app.js?v=3.7"></script>
 </body>
 </html>
