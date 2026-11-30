@@ -317,6 +317,7 @@ createApp({
             br: 'Brasil',
             fr: 'Prancis',
             rs: 'Serbia',
+            tr: 'Turki',
             gb: 'Inggris (UK)',
             de: 'Jerman',
             sa: 'Arab Saudi',
@@ -328,6 +329,7 @@ createApp({
             kh: 'Kamboja',
             sg: 'Singapura',
             th: 'Thailand',
+            vn: 'Vietnam',
             bn: 'Brunei Darussalam'
         };
 
